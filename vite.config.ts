@@ -11,5 +11,8 @@ export default defineConfig(({ mode }) => {
       },
       minify: mode === 'production',
     },
+    optimizeDeps: {
+      entries: ['src/'],
+    },
   };
 });
