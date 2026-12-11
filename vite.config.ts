@@ -14,5 +14,10 @@ export default defineConfig(({ mode }) => {
     optimizeDeps: {
       entries: ['src/'],
     },
+    server: {
+      cors: {
+        origin: true,
+      },
+    },
   };
 });

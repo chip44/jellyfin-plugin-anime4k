@@ -43,5 +43,6 @@ pnpm run dev
 4. In the injected JavaScript snippet, point the URL to your dev server:
 
 ```javascript
-script.src = 'http://localhost:5173/@fs/dist/main.js';
+script.src = 'http://localhost:5173/src/main.ts';
+script.type = 'module';
 ```
