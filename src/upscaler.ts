@@ -86,9 +86,9 @@ function detach(): void {
 }
 
 // Whether the upscaler's render loop should be running for the given video:
-// playing, not ended, and enough data buffered (readyState > 2 = HAVE_FUTURE_DATA)
+// playing, not ended, and enough data buffered
 function shouldUpscalerRun(video: HTMLVideoElement): boolean {
-  return !video.paused && !video.ended && video.readyState > 2;
+  return !video.paused && !video.ended && video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA;
 }
 
 function attachAndSync(video: HTMLVideoElement): void {
@@ -102,8 +102,7 @@ function attachAndSync(video: HTMLVideoElement): void {
   // Wait for video metadata to be loaded before attaching
   // This fixes the issue where video starts at 00:00 with preset enabled
   // but videoWidth/videoHeight are 0, causing black video
-  if (video.readyState >= 1) {
-    // HAVE_METADATA = 1
+  if (video.readyState >= HTMLMediaElement.HAVE_METADATA) {
     attachAndSyncInternal(video);
     return;
   }
