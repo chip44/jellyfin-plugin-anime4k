@@ -18,11 +18,11 @@
   "devDependencies": {
     "@types/escape-html": "^1.0.4",
     "@types/lodash.throttle": "^4.1.9",
-    "globals": "^17.11.0",
-    "oxfmt": "^0.63.0",
-    "oxlint": "^1.78.0",
-    "oxlint-tsgolint": "^7.0.2001",
+    "globals": "^17.15.0",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "typescript": "^7.0.2",
-    "vite": "^8.2.1"
+    "vite": "^8.4.2"
   }
 }
