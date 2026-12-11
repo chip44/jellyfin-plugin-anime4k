@@ -1,6 +1,6 @@
 import * as Anime4KJS from '../Anime4KJS/src';
 import { PRESETS, type Anime4KPreset } from './presets';
-import { isPlaying, isTargetVideo } from './utils';
+import { isTargetVideo } from './utils';
 
 type UpscalerDetachedState = {
   kind: 'detached';
@@ -85,6 +85,12 @@ function detach(): void {
   };
 }
 
+// Whether the upscaler's render loop should be running for the given video:
+// playing, not ended, and enough data buffered (readyState > 2 = HAVE_FUTURE_DATA)
+function shouldUpscalerRun(video: HTMLVideoElement): boolean {
+  return !video.paused && !video.ended && video.readyState > 2;
+}
+
 function attachAndSync(video: HTMLVideoElement): void {
   // detach first if different video was loaded
   if (state.video !== video) {
@@ -93,8 +99,25 @@ function attachAndSync(video: HTMLVideoElement): void {
 
   state.video = video;
 
+  // Wait for video metadata to be loaded before attaching
+  // This fixes the issue where video starts at 00:00 with preset enabled
+  // but videoWidth/videoHeight are 0, causing black video
+  if (video.readyState >= 1) {
+    // HAVE_METADATA = 1
+    attachAndSyncInternal(video);
+    return;
+  }
+
+  const onLoadedMetadata = () => {
+    video.removeEventListener('loadedmetadata', onLoadedMetadata);
+    attachAndSyncInternal(video);
+  };
+  video.addEventListener('loadedmetadata', onLoadedMetadata);
+}
+
+function attachAndSyncInternal(video: HTMLVideoElement): void {
   attach();
-  if (isPlaying(video)) start();
+  if (shouldUpscalerRun(video)) start();
   else loadSingleFrame();
 }
 
@@ -140,4 +163,18 @@ export function initVideoListeners(): void {
 
   onVideoEvent('seeking', pause);
   onVideoEvent('seeked', attachAndSync);
+
+  // loadstart - fires when a new video source starts loading (e.g. next episode)
+  // We need to detach the current upscaler so it can re-attach with new video dimensions
+  onVideoEvent('loadstart', () => {
+    if (state.kind === 'attached') {
+      detach();
+    }
+  });
+
+  // playing - fires when playback actually starts (after canplay/canplaythrough)
+  // This is the correct event to re-attach the upscaler after an episode
+  // transition: 'play' fires too early (no metadata) and 'loadeddata' fires
+  // before playback actually starts.
+  onVideoEvent('playing', attachAndSync);
 }
